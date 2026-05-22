@@ -1,6 +1,7 @@
 package com.stress.stress_monitor.service;
 
 import com.stress.stress_monitor.model.SensorReading;
+import com.stress.stress_monitor.model.User;
 import com.stress.stress_monitor.repository.SensorReadingRepository;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
@@ -22,5 +23,10 @@ public class SensorService {
 
     public List<SensorReading> getAll() {
         return repository.findAll();
+    }
+
+    // Adaugă în SensorService (sau SensorServiceImpl):
+    public List<SensorReading> getLastReadings(User user, int limit) {
+        return repository.findTop10ByUserOrderByTimestampDesc(user);
     }
 }

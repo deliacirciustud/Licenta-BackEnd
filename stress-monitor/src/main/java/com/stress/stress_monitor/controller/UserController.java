@@ -1,5 +1,7 @@
 package com.stress.stress_monitor.controller;
 
+import com.stress.stress_monitor.model.LoginRequest;
+import com.stress.stress_monitor.model.RegisterRequest;
 import com.stress.stress_monitor.model.User;
 import com.stress.stress_monitor.service.UserService;
 import org.springframework.http.ResponseEntity;
@@ -9,7 +11,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class UserController {
 
     private final UserService userService;
@@ -19,27 +20,44 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequest request) {
         try {
-            User user = userService.register(body.get("username"), body.get("password"));
+            User user = userService.register(
+                    request.getUsername(),
+                    request.getEmail(),
+                    request.getPassword()
+            );
             return ResponseEntity.ok(Map.of(
                     "id", user.getId(),
-                    "username", user.getUsername()
+                    "username", user.getUsername(),
+                    "email", user.getEmail()
             ));
         } catch (RuntimeException e) {
+            // Return 400 with the exact error message (e.g. "Username deja existent")
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
-        Optional<User> user = userService.login(body.get("username"), body.get("password"));
-        if (user.isPresent()) {
-            return ResponseEntity.ok(Map.of(
-                    "id", user.get().getId(),
-                    "username", user.get().getUsername()
-            ));
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        // validation
+        if (request.getUsername() == null || request.getUsername().isBlank()) {
+            return ResponseEntity.badRequest().body("Username is required");
         }
-        return ResponseEntity.status(401).body("Username sau parola gresita");
+        if (request.getPassword() == null || request.getPassword().isBlank()) {
+            return ResponseEntity.badRequest().body("Password is required");
+        }
+
+        Optional<User> userOpt = userService.login(request.getUsername(), request.getPassword());
+
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            return ResponseEntity.ok(Map.of(
+                    "id", user.getId(),
+                    "username", user.getUsername(),
+                    "email", user.getEmail() != null ? user.getEmail() : ""
+            ));
+        } else {
+            return ResponseEntity.status(401).body("Username sau parola gresita");
+        }
     }
 }

@@ -6,6 +6,7 @@ import com.stress.stress_monitor.repository.SessionRepository;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class SessionService {
@@ -34,5 +35,8 @@ public class SessionService {
 
     public List<Session> getSessionsByUser(Long userId) {
         return sessionRepository.findByUserId(userId);
+    }
+    public Optional<Session> getSessionById(Long sessionId) {
+        return sessionRepository.findById(sessionId);
     }
 }

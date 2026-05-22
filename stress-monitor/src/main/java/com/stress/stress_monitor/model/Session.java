@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 @Table(name = "sessions")
 public class Session {
 
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -15,8 +16,8 @@ public class Session {
     @JoinColumn(name = "user_id")
     private User user;
 
-    private String mode;        // "COLECTARE" sau "ANALIZA"
-    private int label;          // 0=relaxat, 1=stresat, -1=analiza libera
+    private String mode;   // "COLECTARE" or "ANALIZA"
+    private int label;     // 0=relaxed, 1=stressed, -1=free
     private LocalDateTime startTime;
     private LocalDateTime endTime;
 
